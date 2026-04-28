@@ -1,0 +1,35 @@
+syscall fopen, 4, 2;
+syscall fread, 6, 3;
+syscall fclose, 5, 1;
+
+func main(): int {
+    var fd = fopen("badapple_ascii.txt", "rb");
+    if (fd == 0) {
+        return 1;
+    }
+
+    var frame_buf = alloc(3240);
+    var bytes_per_frame = 3240;
+    var frames_total = 300;
+    var frame = 0;
+
+    while (frame < frames_total) {
+        var i = 0;
+        while (i < 50) {
+            putchar(10);
+            i = i + 1;
+        }
+
+        var read_count = fread(fd, frame_buf, bytes_per_frame);
+        if (read_count > 0) {
+            putstr(frame_buf, read_count);
+        }
+
+        sleep(66);
+        frame = frame + 1;
+    }
+
+    fclose(fd);
+    free(frame_buf);
+    return 0;
+}
